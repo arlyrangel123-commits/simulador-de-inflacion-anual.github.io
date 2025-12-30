@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Inflación acelerada fluida</title>
+
+<style>
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: #111;
+    color: #0f0;
+    font-family: Arial, sans-serif;
+    text-align: center;
+}
+h1 {
+    font-size: 4vw;
+    margin-bottom: 20px;
+}
+
+h2 {
+    font-size: 3vw;
+    margin-bottom: 20px;
+}
+
+#valor {
+    font-size: 6vw;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+#perdida {
+    font-size: 3vw;
+    margin-bottom: 30px;
+    color: #ff3333;
+}
+
+#tiempo {
+    font-size: 2.5vw;
+    margin-bottom: 30px;
+}
+
+button {
+    font-size: 1.5vw;
+    padding: 10px 30px;
+    margin: 10px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>💸 Inflación anual estimada del 5%</h1>
+<h2>Demostración de la perdida de valor de un millon de pesos</h2>
+<h2>acelerado a un minuto por segundo</h2>
+
+<div id="valor">$1,000,000.000000</div>
+<div id="perdida">Pérdida: $0.0000</div>
+<div id="tiempo">Tiempo: 0 días 00 h 00 m 00 s</div>
+
+<div>
+    <button onclick="iniciar()">Iniciar</button>
+    <button onclick="pausar()">Pausar</button>
+</div>
+
+<script>
+let capitalInicial = 1_000_000;
+let capital = capitalInicial;
+let inflacion = 0.05;
+
+let segundosAnio = 31_536_000;
+let factorPorSegundo = Math.pow(1 + inflacion, 1 / segundosAnio);
+
+// 1 s real = 1 min simulado → 100 ms = 6 s simulados
+let segundosPorTick = 6;
+let segundosSimulados = 0;
+let intervalo = null;
+
+function dosDigitos(n) {
+    return n.toString().padStart(2, "0");
+}
+
+function iniciar() {
+    if (intervalo) return;
+
+    intervalo = setInterval(() => {
+        capital /= Math.pow(factorPorSegundo, segundosPorTick);
+        segundosSimulados += segundosPorTick;
+
+        // Valor restante
+        document.getElementById("valor").innerText =
+            "$" + capital.toLocaleString("es-MX", {
+                minimumFractionDigits: 6,
+                maximumFractionDigits: 6
+            });
+
+        // Pérdida acumulada
+        let perdida = capitalInicial - capital;
+        document.getElementById("perdida").innerText =
+            "Pérdida: $" + perdida.toLocaleString("es-MX", {
+                minimumFractionDigits: 6,
+                maximumFractionDigits: 6
+            });
+
+        // Tiempo
+        let dias = Math.floor(segundosSimulados / 86400);
+        let horas = Math.floor((segundosSimulados % 86400) / 3600);
+        let minutos = Math.floor((segundosSimulados % 3600) / 60);
+        let segundos = segundosSimulados % 60;
+
+        document.getElementById("tiempo").innerText =
+            "Tiempo: " +
+            dias + " días " +
+            dosDigitos(horas) + " h " +
+            dosDigitos(minutos) + " m " +
+            dosDigitos(segundos) + " s";
+
+    }, 100);
+}
+
+function pausar() {
+    clearInterval(intervalo);
+    intervalo = null;
+}
+</script>
+
+</body>
+</html>
